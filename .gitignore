@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+
+# Data & cache
+data/uploads/**
+!data/uploads/.gitkeep
+data/outputs/**
+!data/outputs/.gitkeep
+data/cache/**
+!data/cache/.gitkeep
+logs/*
+!.gitkeep
+
+# Compiled / misc
+.DS_Store
+*.log
+*.sqlite
+.codersinflow
+.vscode
+node_modules
+.env
+.venv
+.codex
+out
+dist
+*.vsix
+.claude
+CLAUDE.md
+.git
+*.tmp
+__pycache__
+*.pyc
+.env.local
+.next
+.github
