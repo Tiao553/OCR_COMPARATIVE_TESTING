@@ -1,32 +1,40 @@
-from typing import Dict, Any, Callable, List
+from typing import List
 from ..models import OCRResult
-from .chandra_service import chandra_extract
-from ..ocr_engines import run_paddle, run_easy, run_tesseract, run_deepseek
-
-ENGINE_REGISTRY: Dict[str, Callable[[bytes, str], Dict[str, Any]]] = {
-    "paddle": run_paddle,
-    "easy": run_easy,
-    "tesseract": run_tesseract,
-    "deepseek": run_deepseek,
-    "chandra": lambda file_bytes, filename: chandra_extract(
-        file_bytes, filename, mode=None
-    ),
-}
-
+from ..engines import EngineRegistry
 
 def run_ocr(file_bytes: bytes, filename: str, engines: List[str]) -> List[OCRResult]:
     results: List[OCRResult] = []
-    for engine in engines:
-        runner = ENGINE_REGISTRY.get(engine)
-        if not runner:
-            raise ValueError(f"Engine '{engine}' não suportada.")
-        raw = runner(file_bytes, filename)
-        results.append(
-            OCRResult(
-                engine=raw.get("engine", engine),
-                text=raw.get("text", ""),
-                confidence=raw.get("confidence"),
-                meta=raw.get("meta", {}),
+    for engine_name in engines:
+        try:
+            engine = EngineRegistry.get_engine(engine_name)
+            raw = engine.process(file_bytes, filename)
+            results.append(
+                OCRResult(
+                    engine=raw.get("engine", engine_name),
+                    text=raw.get("text", ""),
+                    confidence=raw.get("confidence"),
+                    meta=raw.get("meta", {}),
+                )
             )
-        )
+        except ValueError as e:
+             # Handle invalid engine name gracefully or re-raise
+             # For now, we'll append an error result
+            results.append(
+                OCRResult(
+                    engine=engine_name,
+                    text="",
+                    confidence=None,
+                    meta={"error": str(e)}
+                )
+            )
+        except Exception as e:
+            results.append(
+                OCRResult(
+                    engine=engine_name,
+                    text="",
+                    confidence=None,
+                    meta={"error": f"Unexpected error: {str(e)}"}
+                )
+            )
+
     return results
